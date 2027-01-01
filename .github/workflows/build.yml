@@ -12,6 +12,13 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 50
+
+      - name: Switch to v2.38.0 (working region bypass)
+        run: |
+          git cat-file -e 055e9c4 2>/dev/null || git fetch --unshallow
+          git checkout 055e9c4
 
       - name: Setup Android Build Tools
         run: |
