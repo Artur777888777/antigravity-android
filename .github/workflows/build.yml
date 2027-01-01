@@ -20,6 +20,12 @@ jobs:
           git cat-file -e 055e9c4 2>/dev/null || git fetch --unshallow
           git checkout 055e9c4
 
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
       - name: Setup Android Build Tools
         run: |
           AAPT_BIN=$(find "$ANDROID_HOME/build-tools" -name aapt 2>/dev/null | sort -V | tail -n 1 || true)
