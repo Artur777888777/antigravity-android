@@ -1,1 +1,39 @@
+name: Build Antigravity Bypass APK
 
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/build.yml'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Android Build Tools
+        run: |
+          AAPT_BIN=$(find "$ANDROID_HOME/build-tools" -name aapt 2>/dev/null | sort -V | tail -n 1 || true)
+          if [ -n "$AAPT_BIN" ]; then
+            BT_DIR=$(dirname "$AAPT_BIN")
+          else
+            yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+            "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-34" "build-tools;34.0.0"
+            BT_DIR="$ANDROID_HOME/build-tools/34.0.0"
+          fi
+          echo "$BT_DIR" >> "$GITHUB_PATH"
+          echo "Using build-tools: $BT_DIR"
+
+      - name: Build APK with region bypass
+        run: bash build.sh --region-bypass
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: antigravity-bypass-apk
+          path: |
+            dist/*.apk
+            *.apk
+          if-no-files-found: error
